@@ -99,3 +99,5 @@ flowchart TD
 第一条跑离线回归。第二条使用真实模型和临时数据库，会消耗模型用量。批量验收对模型请求做了间隔控制，遇到 429 会停止。命令行加 `--trace` 可查看 run_id、step、工具名、耗时和错误码。
 
 [开发提示词](prompt.md) · [运行时模板](prompts/runtime/v3.md) · [版本记录](CHANGELOG.md)
+
+[测试用例](docs/acceptance.md) · [验收结果](docs/runs.md) · [问题记录](docs/issues.md)
