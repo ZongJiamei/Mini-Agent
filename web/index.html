@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mini-Agent · 对话工作台</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div id="shade"></div>
+    <aside id="rail" aria-label="会话列表">
+      <div class="brand">
+        <img src="/mark.svg" alt="" />Mini-Agent<button
+          class="icon"
+          id="collapse"
+          title="收起侧栏"
+          data-icon="panel"
+        ></button>
+      </div>
+      <button id="new">
+        <span data-icon="plus"></span>新建对话<kbd>Ctrl K</kbd>
+      </button>
+      <label class="filter"
+        ><span data-icon="search"></span
+        ><input
+          id="filter"
+          type="search"
+          placeholder="搜索历史对话"
+          aria-label="搜索历史对话"
+      /></label>
+      <h2>历史对话</h2>
+      <nav id="sessions"></nav>
+      <div class="profile">
+        <div class="avatar">M</div>
+        <div><b>本地工作区</b><small>数据保存在此设备</small></div>
+        <button
+          id="theme"
+          title="切换深浅模式"
+          class="icon"
+          data-icon="moon"
+        ></button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <button
+          id="open"
+          title="展开侧栏"
+          class="icon"
+          data-icon="panel"
+        ></button>
+        <b id="title">新对话</b>
+        <button
+          class="icon"
+          id="rename"
+          data-icon="edit"
+          title="重命名"
+          hidden
+        ></button>
+        <button id="tasks" aria-expanded="false">
+          <span data-icon="todo"></span>待办清单<span id="count">0</span>
+        </button>
+      </header>
+      <div id="stage" class="empty">
+        <section id="welcome">
+          <svg viewBox="0 0 280 124" class="art" aria-hidden="true">
+            <defs>
+              <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#ada9ff" />
+                <stop offset=".55" stop-color="#776bf6" />
+                <stop offset="1" stop-color="#5143d5" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M22 81C26 106 83 119 91 86C95 69 67 68 73 89C82 114 116 89 130 67"
+              fill="none"
+              stroke="#a29aea"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-dasharray="4 6"
+            />
+            <g transform="rotate(7 145 61)">
+              <path d="M93 51 190 11 137 91 127 64Z" fill="#a199ff" />
+              <path d="M127 64 190 11 137 91Z" fill="#5446d1" />
+              <path d="M136 67 190 11 170 90Z" fill="url(#wing)" />
+              <path d="M136 67 137 91 151 77Z" fill="#4438ae" />
+              <path d="M93 51 190 11 127 64Z" fill="#968cff" />
+              <path d="M127 64 190 11 136 67 137 91Z" fill="#d5cfff" />
+            </g>
+            <path
+              d="M91 19Q91 29 81 29Q91 29 91 39Q91 29 101 29Q91 29 91 19 M222 64Q222 77 209 77Q222 77 222 90Q222 77 235 77Q222 77 222 64"
+              fill="#a495ff"
+            />
+            <circle cx="66" cy="52" r="2.5" fill="#c6befb" />
+            <circle cx="210" cy="41" r="3" fill="#f5b960" />
+          </svg>
+          <h1>今天想做点什么？</h1>
+          <p>查资料、做计算，或是记下接下来要做的事。</p>
+        </section>
+        <section id="feed" aria-live="polite"></section>
+        <div class="compose">
+          <form id="composer">
+            <textarea
+              rows="2"
+              maxlength="4000"
+              id="input"
+              placeholder="输入问题，或选择下方工具开始…"
+              aria-label="输入问题"
+            ></textarea>
+            <div class="controls">
+              <div class="model"><i></i><span id="model">连接中</span></div>
+              <button
+                type="button"
+                id="tools"
+                title="查看可用工具"
+                aria-expanded="false"
+              >
+                <span data-icon="sliders"></span>工具
+              </button>
+              <div id="toolmenu" hidden></div>
+              <button
+                type="submit"
+                title="发送 (Enter)"
+                aria-label="发送"
+                id="send"
+                data-icon="up"
+              ></button>
+            </div>
+          </form>
+          <div id="error" role="alert" hidden></div>
+          <div id="examples"></div>
+          <div id="hint">Enter 发送<span>·</span>Shift + Enter 换行</div>
+        </div>
+      </div>
+    </main>
+    <aside id="drawer" hidden aria-label="当前会话待办">
+      <div class="drawer-top">
+        <strong>待办清单</strong
+        ><button
+          id="close"
+          title="关闭待办"
+          class="icon"
+          data-icon="close"
+        ></button>
+      </div>
+      <small>仅显示当前对话的事项</small>
+      <div id="items"></div>
+      <button id="add"><span data-icon="plus"></span>添加待办</button>
+    </aside>
+    <dialog id="dialog">
+      <form id="edit">
+        <h3>重命名对话</h3>
+        <input id="name" aria-label="对话名称" maxlength="48" required />
+        <div>
+          <button type="button" id="cancel">取消</button
+          ><button id="save">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
