@@ -18,12 +18,17 @@ def test_invalid_limit(monkeypatch, value):
     monkeypatch.setenv("MAX_STEPS", value)
     with pytest.raises(ValueError, match="MAX_STEPS"):
         Settings.load("demo")
+
+
 def test_project_config_isolated(tmp_path, monkeypatch):
     for key in ("MODEL_NAME", "MODEL_BASE_URL", "MODEL_API_KEY", "MAX_STEPS"):
         monkeypatch.delenv(key, raising=False)
     path = tmp_path / ".env.local"
-    path.write_text("# local\nMODEL_NAME=test\nMODEL_BASE_URL=https://example.invalid\n"
-                    "MODEL_API_KEY=TEST_ONLY_MARKER\nMAX_STEPS=5\n", encoding="utf-8")
+    path.write_text(
+        "# local\nMODEL_NAME=test\nMODEL_BASE_URL=https://example.invalid\n"
+        "MODEL_API_KEY=TEST_ONLY_MARKER\nMAX_STEPS=5\n",
+        encoding="utf-8",
+    )
     settings = Settings.load("live", local_path=path)
     assert settings.name == "test" and settings.max_steps == 5
     assert settings.key == "TEST_ONLY_MARKER" and settings.key not in repr(settings)

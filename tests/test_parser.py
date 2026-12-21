@@ -5,9 +5,10 @@ from app.agent.prompt_loader import load_prompt
 
 
 def test_decisions(script):
-    model = script({"type": "final", "answer": "ok"}, {
-        "type": "tool_call", "name": "todo", "arguments": {}, "reason_summary": "查询"
-    })
+    model = script(
+        {"type": "final", "answer": "ok"},
+        {"type": "tool_call", "name": "todo", "arguments": {}, "reason_summary": "查询"},
+    )
     history = []
     assert parse(model.decide(history, [])).answer == "ok"
     history.append({})
@@ -15,12 +16,18 @@ def test_decisions(script):
     assert model.requests[0][0] == []
 
 
-@pytest.mark.parametrize("bad", [
-    "?", "{}", '{"type":"final","answer":" "}', '{"type":"other"}',
-    '{"type":"final","answer":"ok","name":"x"}',
-    '{"type":"tool_call","name":"x","arguments":[]}',
-    '{"type":"final","answer":"a","answer":"b"}',
-])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "?",
+        "{}",
+        '{"type":"final","answer":" "}',
+        '{"type":"other"}',
+        '{"type":"final","answer":"ok","name":"x"}',
+        '{"type":"tool_call","name":"x","arguments":[]}',
+        '{"type":"final","answer":"a","answer":"b"}',
+    ],
+)
 def test_invalid(bad):
     with pytest.raises(ValueError, match="INVALID_DECISION"):
         parse(bad)
