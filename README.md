@@ -14,6 +14,27 @@ python -m venv .venv
 
 Linux 和 macOS 下把解释器路径换成 `.venv/bin/python`。
 
+## 配置模型
+
+第一次运行时，把 [.env.example](.env.example) 复制为项目根目录的 `.env.local`。只在本机填写，不要把密钥写进源码、命令历史或 README。已有配置时不用重新复制。
+
+| 变量 | 用途 |
+| --- | --- |
+| MODEL_NAME | 模型名称，实测使用 agnes-3.0-flash |
+| MODEL_BASE_URL | 兼容 Chat Completions 的服务根地址，按服务要求包含版本路径，程序追加 /chat/completions |
+| MODEL_API_KEY | 当前服务的访问凭据 |
+| MAX_STEPS | 每条输入的模型请求次数上限，默认 6，可配置 1 到 50 |
+
+本地文件使用 KEY=value 格式，不需要引号。也可以通过环境变量一起注入前三项。进程中存在任意一个模型字段时，只用进程里的三个模型字段，避免把本地密钥发往其它服务。
+
+## 命令行
+
+```powershell
+.\.venv\Scripts\python.exe -m app.cli --user A --session w1 --trace
+```
+
+另开终端把 w1 换成 w2。同一个工作目录默认共用 `data/agent.sqlite3`。输入 `/history` 看历史，`/sessions` 列出会话，`/exit` 退出。用相同的 user 和 session 重新启动即可接着聊。
+
 ## 工具注册
 
 在 [catalog.py](app/tools/catalog.py) 注册名称、描述、参数模型和执行函数。注册中心用同一个 Pydantic 模型导出 JSON Schema 和校验参数。工具返回 ok、data、error_code 和 message。
@@ -43,3 +64,23 @@ flowchart TD
 ```
 
 解析器区分 tool_call 和 final，提取可选的公开操作说明 reason_summary。内部推理不放入上下文。一次模型请求只处理一个动作，纠正格式也占用一步。最后一步只允许结束。未知工具、参数错误和工具异常会返回到模型，模型超时或限流会结束本轮。写操作成功后立即保存回执，同一个 call_id 再执行不会重复写入。新请求有新的 call_id，失败后重试前先核对待办。
+
+## Memory 的召回和放置
+
+1. **收到新输入时**，按用户和窗口查询 SQLite 中的摘要、摘要覆盖位置和后续完整轮次。一次输入只加载一次历史。
+2. **请求模型时**，依次放入系统提示词和工具 Schema、历史摘要、最近对话、当前输入、本轮调用与结果。工具用 call_id 关联。调用后只追加新事件。日志不进上下文，待办状态重新查询。
+3. **超出预算时**，按完整轮次从旧到新压缩。默认最多 8 轮，摘要和近期历史合计 6000 字符，摘要最多 800 字符。保留早期约束和较新的结论，摘要与覆盖位置在同一事务更新。字符预算是近似值，中间细节可能丢失，原始轮次仍保存在本地。
+4. **本轮结束时**，写入用户输入、工具事件、最终答复和状态。单次用户输入最多 4000 字符，过长的工具结果给模型传预览。
+
+本地数据库保存明文历史。模型服务会收到所需上下文，联网搜索会发送查询词，天气服务会收到地点信息。请勿输入敏感数据。
+
+## 测试和开发记录
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m scripts.verify_live
+```
+
+第一条跑离线回归。第二条使用真实模型和临时数据库，会消耗模型用量。批量验收对模型请求做了间隔控制，遇到 429 会停止。命令行加 `--trace` 可查看 run_id、step、工具名、耗时和错误码。
+
+[开发提示词](prompt.md) · [运行时模板](prompts/runtime/v3.md) · [版本记录](CHANGELOG.md)
