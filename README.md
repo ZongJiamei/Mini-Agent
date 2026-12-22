@@ -2,6 +2,39 @@
 
 一个用 Python 3.12 写的最小可用 Agent。模型负责判断是否需要工具，程序负责校验参数、执行工具、把结果交回模型。主循环在 [app/agent/runtime.py](app/agent/runtime.py)，没有引入 Agent 框架。
 
+## 运行演示
+
+输入「算一下 18×7，再把结果记到待办」。展开调用记录，可以看到计算器返回的 `126` 是怎么写进待办的。接着新建对话查杭州天气，再切回原对话，看看两边的待办清单有什么不同。
+
+[查看演示视频（MP4，37 秒）](docs/media/mini-agent.mp4) · [下载视频](https://github.com/ZongJiamei/Mini-Agent/raw/refs/heads/main/docs/media/mini-agent.mp4)
+
+视频带中文字幕，剪短了等待模型响应的片段。下面是两倍速预览。
+
+[![Mini-Agent 运行演示，先计算并记待办，再切换对话查天气，最后勾选待办并刷新页面](docs/media/preview.gif)](docs/media/mini-agent.mp4)
+
+<details>
+<summary>展开查看 3 张运行截图</summary>
+
+**一次提问，连续调用两个工具**
+
+计算器返回 `126` 后，待办工具收到的内容是 `18×7=126`。写入成功后返回了待办编号 `1`，右侧清单里也能看到这条记录。
+
+![计算器与待办工具的调用参数、返回值和右侧待办清单](docs/media/tool-calls.png)
+
+**新对话有自己的待办清单**
+
+新建对话，问「杭州明天天气怎么样？需要带伞吗？」回复里能看到 Open-Meteo 的预报来源，右侧清单为空。
+
+![杭州天气预报和新对话的空待办清单](docs/media/weather-session.png)
+
+**刷新后保留完成状态**
+
+切回第一段对话，勾选刚才的待办。刷新页面再打开清单，`18×7=126` 仍然显示为已完成。
+
+![刷新页面后仍处于勾选状态的待办](docs/media/completed-todo.png)
+
+</details>
+
 ## 本地安装
 
 在仓库根目录执行，先确认 Python 是 3.12。
